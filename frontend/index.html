@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Content Calendar & Performance Analyzer 📅✨</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-gray-800 to-black text-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-5xl font-bold mb-3 bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500 bg-clip-text text-transparent">
+                📅 Content Calendar & Performance Analyzer
+            </h1>
+            <p class="text-gray-400 text-lg">Generate 30-day content calendars + Predict performance with AI • Powered by Groq</p>
+        </div>
+
+        <!-- Tab Navigation -->
+         <div class="hidden md:flex items-center gap-2 text-sm">
+            <span class="px-3 py-1 bg-blue-500/20 text-blue-400 rounded-full text-xs font-medium">
+                📅 Content Calendar AI
+            </span>
+            <button onclick="logout()" class="px-4 py-2 bg-red-500/20 text-red-400 rounded-lg text-sm hover:bg-red-500/30 ml-4">
+                <i class="fas fa-sign-out-alt mr-2"></i> Logout
+            </button>
+        </div>
+        
+        <div class="flex gap-4 mb-8 border-b border-gray-700">
+            <button id="calendarTabBtn" class="px-6 py-3 text-blue-400 border-b-2 border-blue-400 font-semibold cursor-pointer">
+                📅 Content Calendar
+            </button>
+            <button id="performanceTabBtn" class="px-6 py-3 text-gray-400 border-b-2 border-transparent font-semibold cursor-pointer hover:text-gray-300">
+                📊 Performance Analyzer
+            </button>
+        </div>
+
+        <!-- Calendar Tab -->
+        <div id="calendarTab" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Input -->
+            <div class="bg-gray-800 rounded-lg shadow-2xl p-6 border border-gray-700">
+                <h2 class="text-2xl font-bold text-blue-400 mb-4">📝 Content Goals</h2>
+
+                <div class="space-y-4">
+                    <!-- Content Goal -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-300 mb-2">What's your main content goal?</label>
+                        <textarea 
+                            id="contentGoal" 
+                            class="w-full h-24 bg-gray-900 text-gray-100 p-4 rounded-lg border border-gray-700 focus:outline-none focus:border-blue-500 font-mono text-sm resize-none"
+                            placeholder="e.g., Increase brand awareness and drive traffic to my product"
+                        ></textarea>
+                    </div>
+
+                    <!-- Platform -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-300 mb-2">Social Media Platform</label>
+                        <select id="platform" class="w-full bg-gray-900 text-white px-4 py-2 rounded-lg border border-gray-700 focus:outline-none focus:border-blue-500">
+                            <option value="Instagram">📸 Instagram</option>
+                            <option value="LinkedIn">💼 LinkedIn</option>
+                            <option value="TikTok">🎵 TikTok</option>
+                            <option value="Twitter">🐦 Twitter/X</option>
+                            <option value="Blog">📝 Blog</option>
+                            <option value="YouTube">▶️ YouTube</option>
+                        </select>
+                    </div>
+
+                    <!-- Target Audience -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-300 mb-2">Target Audience</label>
+                        <input 
+                            type="text" 
+                            id="targetAudience"
+                            class="w-full bg-gray-900 text-gray-100 px-4 py-2 rounded-lg border border-gray-700 focus:outline-none focus:border-blue-500"
+                            placeholder="e.g., Entrepreneurs, Developers, Students"
+                        >
+                    </div>
+
+                    <!-- Niche -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-300 mb-2">Your Niche</label>
+                        <input 
+                            type="text" 
+                            id="niche"
+                            class="w-full bg-gray-900 text-gray-100 px-4 py-2 rounded-lg border border-gray-700 focus:outline-none focus:border-blue-500"
+                            placeholder="e.g., SaaS, Personal Development, Tech"
+                        >
+                    </div>
+
+                    <!-- Posting Frequency -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-300 mb-2">Posting Frequency</label>
+                        <select id="frequency" class="w-full bg-gray-900 text-white px-4 py-2 rounded-lg border border-gray-700 focus:outline-none focus:border-blue-500">
+                            <option value="Daily">Daily</option>
+                            <option value="3x per week">3x per week</option>
+                            <option value="Weekly">Weekly</option>
+                            <option value="2x per week">2x per week</option>
+                        </select>
+                    </div>
+
+                    <!-- Tone -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-300 mb-2">Content Tone</label>
+                        <select id="tone" class="w-full bg-gray-900 text-white px-4 py-2 rounded-lg border border-gray-700 focus:outline-none focus:border-blue-500">
+                            <option value="Professional">Professional</option>
+                            <option value="Casual">Casual & Friendly</option>
+                            <option value="Funny">Funny & Entertaining</option>
+                            <option value="Inspirational">Inspirational</option>
+                            <option value="Educational">Educational</option>
+                        </select>
+                    </div>
+
+                    <!-- Generate Button -->
+                    <button 
+                        id="generateCalendarBtn" 
+                        class="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold py-3 px-6 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg"
+                    >
+                        🚀 Generate 30-Day Calendar
+                    </button>
+
+                    <div id="calendarLoading" class="hidden flex items-center justify-center space-x-2 text-blue-400">
+                        <svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span>Generating calendar...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Output -->
+            <div class="bg-gray-800 rounded-lg shadow-2xl p-6 border border-gray-700">
+                <h2 class="text-2xl font-bold text-purple-400 mb-4">✨ Your Content Calendar</h2>
+
+                <!-- Output Tabs -->
+                <div class="flex gap-2 mb-4 border-b border-gray-700 overflow-x-auto">
+                    <button id="calendarOutputTab" class="px-3 py-2 text-blue-400 border-b-2 border-blue-400 text-sm cursor-pointer whitespace-nowrap">
+                        📅 Calendar
+                    </button>
+                    <button id="themesTab" class="px-3 py-2 text-gray-400 border-b-2 border-transparent text-sm cursor-pointer hover:text-gray-300 whitespace-nowrap">
+                        🎨 Themes
+                    </button>
+                    <button id="hashtagsTab" class="px-3 py-2 text-gray-400 border-b-2 border-transparent text-sm cursor-pointer hover:text-gray-300 whitespace-nowrap">
+                        #️⃣ Hashtags
+                    </button>
+                    <button id="tipsTab" class="px-3 py-2 text-gray-400 border-b-2 border-transparent text-sm cursor-pointer hover:text-gray-300 whitespace-nowrap">
+                        💡 Tips
+                    </button>
+                </div>
+
+                <!-- Calendar Output -->
+                <div id="calendarOutputDiv" class="bg-gray-900 rounded-lg p-4 border border-gray-700 max-h-96 overflow-y-auto">
+                    <p class="text-gray-500 text-center py-8">Your 30-day calendar will appear here...</p>
+                </div>
+
+                <!-- Themes Output -->
+                <div id="themesOutputDiv" class="hidden bg-gray-900 rounded-lg p-4 border border-gray-700 max-h-96 overflow-y-auto">
+                    <ul id="themesList" class="space-y-2 text-sm text-gray-300"></ul>
+                </div>
+
+                <!-- Hashtags Output -->
+                <div id="hashtagsOutputDiv" class="hidden bg-gray-900 rounded-lg p-4 border border-gray-700 max-h-96 overflow-y-auto">
+                    <pre id="hashtagsOutput" class="text-xs text-gray-300 whitespace-pre-wrap break-words"></pre>
+                </div>
+
+                <!-- Tips Output -->
+                <div id="tipsOutputDiv" class="hidden bg-gray-900 rounded-lg p-4 border border-gray-700 max-h-96 overflow-y-auto">
+                    <ul id="tipsList" class="space-y-2 text-sm text-gray-300"></ul>
+                </div>
+
+                <!-- Copy Button -->
+                <button id="copyCalendarBtn" class="hidden w-full mt-4 bg-gray-700 hover:bg-gray-600 text-white font-medium py-2 px-4 rounded-lg transition-all">
+                    📋 Copy Calendar
+                </button>
+            </div>
+        </div>
+
+        <!-- Performance Tab -->
+        <div id="performanceTab" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Input -->
+            <div class="bg-gray-800 rounded-lg shadow-2xl p-6 border border-gray-700">
+                <h2 class="text-2xl font-bold text-blue-400 mb-4">📊 Content Analysis</h2>
+
+                <div class="space-y-4">
+                    <!-- Platform -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-300 mb-2">Platform</label>
+                        <select id="perfPlatform" class="w-full bg-gray-900 text-white px-4 py-2 rounded-lg border border-gray-700 focus:outline-none focus:border-blue-500">
+                            <option value="Instagram">📸 Instagram</option>
+                            <option value="LinkedIn">💼 LinkedIn</option>
+                            <option value="TikTok">🎵 TikTok</option>
+                            <option value="Twitter">🐦 Twitter/X</option>
+                            <option value="Blog">📝 Blog</option>
+                        </select>
+                    </div>
+
+                    <!-- Content Type -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-300 mb-2">Content Type</label>
+                        <select id="contentType" class="w-full bg-gray-900 text-white px-4 py-2 rounded-lg border border-gray-700 focus:outline-none focus:border-blue-500">
+                            <option value="Video">🎥 Video/Reel</option>
+                            <option value="Carousel">🖼️ Carousel/Album</option>
+                            <option value="Text">📝 Text/Caption</option>
+                            <option value="Image">🖼️ Image with Caption</option>
+                            <option value="Link">🔗 Link/Article</option>
+                            <option value="Thread">🧵 Thread/Series</option>
+                        </select>
+                    </div>
+
+                    <!-- Target Audience -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-300 mb-2">Target Audience</label>
+                        <input 
+                            type="text" 
+                            id="perfAudience"
+                            class="w-full bg-gray-900 text-gray-100 px-4 py-2 rounded-lg border border-gray-700 focus:outline-none focus:border-blue-500"
+                            placeholder="e.g., Entrepreneurs, Developers"
+                        >
+                    </div>
+
+                    <!-- Posting Time -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-300 mb-2">When will you post?</label>
+                        <input 
+                            type="text" 
+                            id="postingTime"
+                            class="w-full bg-gray-900 text-gray-100 px-4 py-2 rounded-lg border border-gray-700 focus:outline-none focus:border-blue-500"
+                            placeholder="e.g., Monday 9 AM, Friday 6 PM"
+                        >
+                    </div>
+
+                    <!-- Content Description -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-300 mb-2">Describe your content</label>
+                        <textarea 
+                            id="contentDesc" 
+                            class="w-full h-32 bg-gray-900 text-gray-100 p-4 rounded-lg border border-gray-700 focus:outline-none focus:border-blue-500 font-mono text-sm resize-none"
+                            placeholder="What's the content about? Include topic, call-to-action, etc."
+                        ></textarea>
+                    </div>
+
+                    <!-- Analyze Button -->
+                    <button 
+                        id="analyzePerformanceBtn" 
+                        class="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold py-3 px-6 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg"
+                    >
+                        📊 Analyze Performance
+                    </button>
+
+                    <div id="performanceLoading" class="hidden flex items-center justify-center space-x-2 text-green-400">
+                        <svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span>Analyzing...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Output -->
+            <div class="bg-gray-800 rounded-lg shadow-2xl p-6 border border-gray-700">
+                <h2 class="text-2xl font-bold text-purple-400 mb-4">📈 Performance Prediction</h2>
+
+                <!-- Score Cards -->
+                <div id="scoreCardsSection" class="hidden mb-4 grid grid-cols-2 gap-3">
+                    <div class="bg-blue-900 bg-opacity-20 border border-blue-500 rounded p-3 text-center">
+                        <div class="text-2xl font-bold text-blue-400" id="engagementScore">75</div>
+                        <div class="text-xs text-blue-300">Engagement Score</div>
+                    </div>
+                    <div class="bg-green-900 bg-opacity-20 border border-green-500 rounded p-3 text-center">
+                        <div class="text-lg font-bold text-green-400" id="reachPotential">High</div>
+                        <div class="text-xs text-green-300">Reach Potential</div>
+                    </div>
+                </div>
+
+                <!-- Output Tabs -->
+                <div class="flex gap-2 mb-4 border-b border-gray-700 overflow-x-auto">
+                    <button id="predictionTab" class="px-3 py-2 text-blue-400 border-b-2 border-blue-400 text-sm cursor-pointer whitespace-nowrap">
+                        📊 Prediction
+                    </button>
+                    <button id="timesTab" class="px-3 py-2 text-gray-400 border-b-2 border-transparent text-sm cursor-pointer hover:text-gray-300 whitespace-nowrap">
+                        ⏰ Best Times
+                    </button>
+                    <button id="optimizationTab" class="px-3 py-2 text-gray-400 border-b-2 border-transparent text-sm cursor-pointer hover:text-gray-300 whitespace-nowrap">
+                        🔧 Tips
+                    </button>
+                </div>
+
+                <!-- Prediction Output -->
+                <div id="predictionOutputDiv" class="bg-gray-900 rounded-lg p-4 border border-gray-700 max-h-96 overflow-y-auto">
+                    <p class="text-gray-500 text-center py-8">Performance analysis will appear here...</p>
+                </div>
+
+                <!-- Best Times Output -->
+                <div id="timesOutputDiv" class="hidden bg-gray-900 rounded-lg p-4 border border-gray-700 max-h-96 overflow-y-auto">
+                    <ul id="timesList" class="space-y-2 text-sm text-gray-300"></ul>
+                </div>
+
+                <!-- Optimization Output -->
+                <div id="optimizationOutputDiv" class="hidden bg-gray-900 rounded-lg p-4 border border-gray-700 max-h-96 overflow-y-auto">
+                    <ul id="optimizationList" class="space-y-2 text-sm text-gray-300"></ul>
+                </div>
+
+                <!-- Copy Button -->
+                <button id="copyPerformanceBtn" class="hidden w-full mt-4 bg-gray-700 hover:bg-gray-600 text-white font-medium py-2 px-4 rounded-lg transition-all">
+                    📋 Copy Analysis
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8003';
+
+  // ✅ Redirect to login page if not logged in
+  if (localStorage.getItem('isLoggedIn') !== 'true') {
+    window.location.href = 'login.html';
+  }
+
+  function logout() {
+    localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('user');
+    window.location.href = 'login.html'; // ✅ Redirect back to login
+  }
+// ================================================
+
+        // Tab switching
+        document.getElementById('calendarTabBtn').addEventListener('click', () => {
+            document.getElementById('calendarTab').classList.remove('hidden');
+            document.getElementById('performanceTab').classList.add('hidden');
+            updateTabStyle(document.getElementById('calendarTabBtn'));
+        });
+
+        document.getElementById('performanceTabBtn').addEventListener('click', () => {
+            document.getElementById('performanceTab').classList.remove('hidden');
+            document.getElementById('calendarTab').classList.add('hidden');
+            updateTabStyle(document.getElementById('performanceTabBtn'));
+        });
+
+        // Generate Calendar
+        document.getElementById('generateCalendarBtn').addEventListener('click', async () => {
+            const goal = document.getElementById('contentGoal').value.trim();
+            const audience = document.getElementById('targetAudience').value.trim();
+            const platform = document.getElementById('platform').value;
+            const niche = document.getElementById('niche').value.trim();
+            const frequency = document.getElementById('frequency').value;
+            const tone = document.getElementById('tone').value;
+
+            if (!goal || !audience || !niche) {
+                alert('Please fill in all required fields!');
+                return;
+            }
+
+            document.getElementById('calendarLoading').classList.remove('hidden');
+            document.getElementById('generateCalendarBtn').disabled = true;
+
+            try {
+                const response = await fetch(`${API_URL}/api/generate-calendar`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        content_goal: goal,
+                        target_audience: audience,
+                        platform: platform,
+                        niche: niche,
+                        posting_frequency: frequency,
+                        tone: tone
+                    })
+                });
+
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+
+                currentCalendar = data.calendar;
+
+                // Show calendar
+                document.getElementById('calendarOutputDiv').innerHTML = `<pre class="text-xs text-gray-300 whitespace-pre-wrap break-words">${data.calendar}</pre>`;
+
+                // Show themes
+                document.getElementById('themesList').innerHTML = data.content_themes.map(t => `<li>✓ ${t}</li>`).join('');
+
+                // Show hashtags
+                document.getElementById('hashtagsOutput').textContent = data.hashtag_suggestions;
+
+                // Show tips
+                document.getElementById('tipsList').innerHTML = data.engagement_tips.map(t => `<li>💡 ${t}</li>`).join('');
+
+                document.getElementById('copyCalendarBtn').classList.remove('hidden');
+                document.getElementById('copyCalendarBtn').onclick = () => {
+                    navigator.clipboard.writeText(data.calendar);
+                    document.getElementById('copyCalendarBtn').textContent = '✅ Copied!';
+                    setTimeout(() => { document.getElementById('copyCalendarBtn').textContent = '📋 Copy Calendar'; }, 2000);
+                };
+
+            } catch (error) {
+                alert(`Error: ${error.message}`);
+            } finally {
+                document.getElementById('calendarLoading').classList.add('hidden');
+                document.getElementById('generateCalendarBtn').disabled = false;
+            }
+        });
+
+        // Analyze Performance
+        document.getElementById('analyzePerformanceBtn').addEventListener('click', async () => {
+            const platform = document.getElementById('perfPlatform').value;
+            const contentType = document.getElementById('contentType').value;
+            const audience = document.getElementById('perfAudience').value.trim();
+            const postingTime = document.getElementById('postingTime').value.trim();
+            const contentDesc = document.getElementById('contentDesc').value.trim();
+
+            if (!audience || !contentDesc || !postingTime) {
+                alert('Please fill in all required fields!');
+                return;
+            }
+
+            document.getElementById('performanceLoading').classList.remove('hidden');
+            document.getElementById('analyzePerformanceBtn').disabled = true;
+
+            try {
+                const response = await fetch(`${API_URL}/api/analyze-performance`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        platform: platform,
+                        content_type: contentType,
+                        target_audience: audience,
+                        posting_time: postingTime,
+                        content_description: contentDesc
+                    })
+                });
+
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+
+                currentPerformance = data;
+
+                // Show scores
+                document.getElementById('scoreCardsSection').classList.remove('hidden');
+                document.getElementById('engagementScore').textContent = data.engagement_score;
+                document.getElementById('reachPotential').textContent = data.reach_potential;
+
+                // Show prediction
+                document.getElementById('predictionOutputDiv').innerHTML = `<pre class="text-sm text-gray-300 whitespace-pre-wrap break-words">${data.performance_prediction}</pre>`;
+
+                // Show best times
+                document.getElementById('timesList').innerHTML = data.best_posting_times.map(t => `<li>⏰ ${t}</li>`).join('');
+
+                // Show optimization tips
+                document.getElementById('optimizationList').innerHTML = data.optimization_tips.map(t => `<li>🔧 ${t}</li>`).join('');
+
+                document.getElementById('copyPerformanceBtn').classList.remove('hidden');
+                document.getElementById('copyPerformanceBtn').onclick = () => {
+                    navigator.clipboard.writeText(JSON.stringify(data, null, 2));
+                    document.getElementById('copyPerformanceBtn').textContent = '✅ Copied!';
+                    setTimeout(() => { document.getElementById('copyPerformanceBtn').textContent = '📋 Copy Analysis'; }, 2000);
+                };
+
+            } catch (error) {
+                alert(`Error: ${error.message}`);
+            } finally {
+                document.getElementById('performanceLoading').classList.add('hidden');
+                document.getElementById('analyzePerformanceBtn').disabled = false;
+            }
+        });
+
+        // Calendar output tabs
+        document.getElementById('calendarOutputTab').addEventListener('click', () => {
+            document.getElementById('calendarOutputDiv').classList.remove('hidden');
+            document.getElementById('themesOutputDiv').classList.add('hidden');
+            document.getElementById('hashtagsOutputDiv').classList.add('hidden');
+            document.getElementById('tipsOutputDiv').classList.add('hidden');
+            updateCalendarTabStyle(document.getElementById('calendarOutputTab'));
+        });
+
+        document.getElementById('themesTab').addEventListener('click', () => {
+            document.getElementById('themesOutputDiv').classList.remove('hidden');
+            document.getElementById('calendarOutputDiv').classList.add('hidden');
+            document.getElementById('hashtagsOutputDiv').classList.add('hidden');
+            document.getElementById('tipsOutputDiv').classList.add('hidden');
+            updateCalendarTabStyle(document.getElementById('themesTab'));
+        });
+
+        document.getElementById('hashtagsTab').addEventListener('click', () => {
+            document.getElementById('hashtagsOutputDiv').classList.remove('hidden');
+            document.getElementById('calendarOutputDiv').classList.add('hidden');
+            document.getElementById('themesOutputDiv').classList.add('hidden');
+            document.getElementById('tipsOutputDiv').classList.add('hidden');
+            updateCalendarTabStyle(document.getElementById('hashtagsTab'));
+        });
+
+        document.getElementById('tipsTab').addEventListener('click', () => {
+            document.getElementById('tipsOutputDiv').classList.remove('hidden');
+            document.getElementById('calendarOutputDiv').classList.add('hidden');
+            document.getElementById('themesOutputDiv').classList.add('hidden');
+            document.getElementById('hashtagsOutputDiv').classList.add('hidden');
+            updateCalendarTabStyle(document.getElementById('tipsTab'));
+        });
+
+        // Performance output tabs
+        document.getElementById('predictionTab').addEventListener('click', () => {
+            document.getElementById('predictionOutputDiv').classList.remove('hidden');
+            document.getElementById('timesOutputDiv').classList.add('hidden');
+            document.getElementById('optimizationOutputDiv').classList.add('hidden');
+            updatePerformanceTabStyle(document.getElementById('predictionTab'));
+        });
+
+        document.getElementById('timesTab').addEventListener('click', () => {
+            document.getElementById('timesOutputDiv').classList.remove('hidden');
+            document.getElementById('predictionOutputDiv').classList.add('hidden');
+            document.getElementById('optimizationOutputDiv').classList.add('hidden');
+            updatePerformanceTabStyle(document.getElementById('timesTab'));
+        });
+
+        document.getElementById('optimizationTab').addEventListener('click', () => {
+            document.getElementById('optimizationOutputDiv').classList.remove('hidden');
+            document.getElementById('predictionOutputDiv').classList.add('hidden');
+            document.getElementById('timesOutputDiv').classList.add('hidden');
+            updatePerformanceTabStyle(document.getElementById('optimizationTab'));
+        });
+
+        function updateTabStyle(btn) {
+            document.querySelectorAll('[id$="TabBtn"]').forEach(b => {
+                b.classList.remove('border-b-2', 'border-blue-400', 'text-blue-400');
+                b.classList.add('border-transparent', 'text-gray-400');
+            });
+            btn.classList.add('border-b-2', 'border-blue-400', 'text-blue-400');
+            btn.classList.remove('border-transparent', 'text-gray-400');
+        }
+
+        function updateCalendarTabStyle(btn) {
+            document.querySelectorAll('#calendarOutputTab, #themesTab, #hashtagsTab, #tipsTab').forEach(b => {
+                b.classList.remove('border-b-2', 'border-blue-400', 'text-blue-400');
+                b.classList.add('border-transparent', 'text-gray-400');
+            });
+            btn.classList.add('border-b-2', 'border-blue-400', 'text-blue-400');
+            btn.classList.remove('border-transparent', 'text-gray-400');
+        }
+
+        function updatePerformanceTabStyle(btn) {
+            document.querySelectorAll('#predictionTab, #timesTab, #optimizationTab').forEach(b => {
+                b.classList.remove('border-b-2', 'border-blue-400', 'text-blue-400');
+                b.classList.add('border-transparent', 'text-gray-400');
+            });
+            btn.classList.add('border-b-2', 'border-blue-400', 'text-blue-400');
+            btn.classList.remove('border-transparent', 'text-gray-400');
+        }
+    </script>
+</body>
+</html>
